@@ -60,6 +60,7 @@ const InventoryDetailsPage = () => {
             deleteSelected={handleDeleteSelected}
             disableDelete={!selectedIds.length}
             ownerId={inventory.created_by}
+            inventoryTitle={inventory.title}
           />
           <Pagination page={page} onPageChange={setPage}></Pagination>
           <ItemsTable items={items} selectedIds={selectedIds} setSelectedIds={setSelectedIds} />

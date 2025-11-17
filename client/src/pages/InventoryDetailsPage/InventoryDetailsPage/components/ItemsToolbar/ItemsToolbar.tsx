@@ -1,17 +1,25 @@
 import ToolbarButton from "./ToolbarButton";
 import { useState } from "react";
 import "./Toolbar.css";
-import AddItemForm from "../AddItemForm/AddItemForm";
 import { isLoggedIn, isOwner } from "../../../../../helpers/auth";
-
-const ItemsToolbar = ({ onCreated, deleteSelected, disableDelete, loadItems, ownerId }) => {
-  const [showForm, setShowForm] = useState(false);
+import { sendIssue } from "../../../../../api/powerAutomate";
+import { getUser } from "../../../../../helpers/auth";
+const ItemsToolbar = ({
+  onCreated: _onCreated,   // unused
+  loadItems: _loadItems,   // unused
+  deleteSelected,
+  disableDelete,
+  ownerId,
+  inventoryTitle
+}) => {
+  const [_showForm, setShowForm] = useState(false);
   const [showTicketForm, setShowTicketForm] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   // ticket state
   const [summary, setSummary] = useState("");
   const [priority, setPriority] = useState("Average");
+
 
   if (!isLoggedIn()) return null;
   if (!isOwner(ownerId)) return null;
@@ -42,35 +50,6 @@ const ItemsToolbar = ({ onCreated, deleteSelected, disableDelete, loadItems, own
       </nav>
 
       {/* -------- Add Item Modal -------- */}
-      {showForm && (
-        <>
-          <div className="modal-backdrop fade show" onClick={() => setShowForm(false)}></div>
-
-          <div className="modal d-block" tabIndex={-1} onClick={() => setShowForm(false)}>
-            <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title">Add Item</h5>
-                  <button
-                    type="button"
-                    className="btn-close"
-                    onClick={() => setShowForm(false)}
-                  ></button>
-                </div>
-                <div className="modal-body">
-                  <AddItemForm
-                    onCreated={onCreated}
-                    onClose={() => setShowForm(false)}
-                    loadItems={loadItems}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* -------- Support Ticket Modal (Salesforce style) -------- */}
       {showTicketForm && (
         <>
           <div className="modal-backdrop fade show" onClick={() => setShowTicketForm(false)} />
@@ -90,11 +69,27 @@ const ItemsToolbar = ({ onCreated, deleteSelected, disableDelete, loadItems, own
                 <div className="modal-body">
                   <form
                     className="p-4 border rounded bg-light"
-                    onSubmit={(e) => {
+                    onSubmit={async (e) => {
                       e.preventDefault();
-                      console.log("Ticket:", { summary, priority });
+
+                      // собираем JSON
+                      const issueData = {
+                        reportedBy: getUser()?.email, // ← если у тебя иначе, поменяй
+                        inventory: inventoryTitle,
+                        summary,
+                        priority,
+                        link: window.location.href,
+                      };
+
+                      console.log("Sending issue:", issueData);
 
                       setIsSubmitted(true);
+
+                      try {
+                        await sendIssue(issueData);
+                      } catch (err) {
+                        console.error("Ticket failed:", err);
+                      }
 
                       setTimeout(() => {
                         setIsSubmitted(false);
