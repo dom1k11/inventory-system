@@ -7,6 +7,7 @@ import authRoute from './routes/authentication';
 import AccessRoute from './routes/access';
 import UserRoute from './routes/users';
 import SalesForceRoute from './routes/salesforce';
+import PowerAutomateRoute from './routes/powerAutomate';
 
 
 const app = express();
@@ -20,6 +21,7 @@ app.use('/', CustomIdRoute);
 app.use('/', AccessRoute);
 app.use('/', UserRoute);
 app.use('/', SalesForceRoute);
+app.use('/', PowerAutomateRoute);
 
 
 export default app;
